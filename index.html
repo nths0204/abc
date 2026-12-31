@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6eee1">
+  <title>小日子餐館｜今日也要好好送餐</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      color: #38291f;
+      background: #f6eee1;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; min-width: 320px; min-height: 100vh; }
+
+    button { font: inherit; }
+
+    .game-shell {
+      width: min(1400px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px clamp(12px, 3vw, 36px) 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 1px solid #e8d8c6;
+      border-radius: 15px;
+      background: #fffaf3;
+      font-size: 25px;
+      box-shadow: 0 4px 12px #63402210;
+    }
+
+    h1 { margin: 0; font-size: clamp(18px, 3vw, 25px); letter-spacing: .04em; }
+    .subtitle { margin: 3px 0 0; color: #907864; font-size: 12px; }
+
+    .top-stats { display: flex; gap: 9px; }
+
+    .stat {
+      min-width: 100px;
+      padding: 9px 14px;
+      border: 1px solid #e9ddce;
+      border-radius: 14px;
+      background: #fffaf4;
+      text-align: right;
+    }
+
+    .stat-label { display: block; color: #987e69; font-size: 10px; }
+    .stat-value { display: block; margin-top: 2px; font-size: 17px; font-weight: 800; }
+    .stat.money .stat-value { color: #39805c; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 270px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .scene-wrap {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      min-height: 360px;
+      border: 1px solid #e4d4c2;
+      border-radius: 22px;
+      background: #ead9c5;
+      box-shadow: 0 12px 30px #4c342019;
+      isolation: isolate;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .scene-top {
+      position: absolute;
+      z-index: 2;
+      top: 14px;
+      left: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .pill {
+      padding: 7px 11px;
+      border: 1px solid #ffffffa8;
+      border-radius: 999px;
+      background: #fffaf0dc;
+      color: #664a34;
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+
+    .open-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 5px;
+      border-radius: 50%;
+      background: #55a775;
+      box-shadow: 0 0 0 3px #55a77522;
+    }
+
+    .interaction {
+      position: absolute;
+      z-index: 3;
+      right: 12px;
+      bottom: 14px;
+      left: 12px;
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .hint {
+      max-width: min(520px, 95%);
+      padding: 9px 16px;
+      border: 1px solid #ffffffa8;
+      border-radius: 14px;
+      background: #fffaf0ed;
+      color: #493324;
+      font-size: 13px;
+      font-weight: 750;
+      text-align: center;
+      box-shadow: 0 5px 15px #40291c20;
+      backdrop-filter: blur(8px);
+    }
+
+    .hint kbd, .controls kbd {
+      display: inline-grid;
+      min-width: 22px;
+      height: 22px;
+      margin: 0 2px;
+      padding: 0 5px;
+      place-items: center;
+      border: 1px solid #ddc9b3;
+      border-radius: 6px;
+      background: #fff8ed;
+      color: #68462e;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 2px 0 #e7d8c7;
+    }
+
+    .side-panel { display: grid; gap: 12px; }
+
+    .card {
+      padding: 15px;
+      border: 1px solid #e9ddce;
+      border-radius: 17px;
+      background: #fffaf4;
+      box-shadow: 0 5px 15px #63402208;
+    }
+
+    .card-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .card-heading h2 { margin: 0; font-size: 14px; letter-spacing: .025em; }
+    .card-heading small { color: #9c826d; font-size: 10px; }
+
+    .order-list { display: grid; gap: 8px; }
+
+    .order-row {
+      display: grid;
+      grid-template-columns: 35px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      border: 1px solid #f1e7db;
+      border-radius: 12px;
+      background: #fffdf9;
+    }
+
+    .food-emoji {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: #f7ecdd;
+      font-size: 20px;
+    }
+
+    .order-name { font-size: 11px; font-weight: 800; }
+    .order-table { margin-top: 2px; color: #9c826d; font-size: 10px; }
+    .order-state { color: #b27842; font-size: 10px; font-weight: 800; text-align: right; }
+    .order-state.ready { color: #43835f; }
+    .order-state.waiting { color: #7971a5; }
+
+    .empty-note {
+      padding: 15px 9px;
+      border: 1px dashed #e6d9ca;
+      border-radius: 12px;
+      color: #a48f7c;
+      font-size: 11px;
+      line-height: 1.65;
+      text-align: center;
+    }
+
+    .upgrade-list { display: grid; gap: 8px; }
+
+    .upgrade {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #eadfd2;
+      border-radius: 12px;
+      background: #fffdf9;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+
+    .upgrade:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #d3b798;
+      background: #fff8ed;
+    }
+
+    .upgrade:disabled { opacity: .48; cursor: not-allowed; }
+
+    .upgrade-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 10px;
+      background: #f3eadc;
+      font-size: 17px;
+    }
+
+    .upgrade-title { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10px; font-weight: 850; }
+    .upgrade-cost { color: #3c825d; white-space: nowrap; }
+    .upgrade-description { margin-top: 3px; color: #9b836d; font-size: 9px; line-height: 1.45; }
+
+    .upgrade-note { margin: 9px 1px 0; color: #a48f7c; font-size: 9px; line-height: 1.5; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 10px;
+      color: #806b57;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .control-item { display: flex; align-items: center; gap: 5px; }
+    .controls kbd { min-width: 19px; height: 19px; font-size: 9px; }
+
+    .toast {
+      position: absolute;
+      z-index: 4;
+      top: 58px;
+      left: 50%;
+      max-width: 80%;
+      padding: 9px 15px;
+      transform: translate(-50%, -10px);
+      border: 1px solid #ffffffa8;
+      border-radius: 12px;
+      background: #453428eF;
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+      text-align: center;
+    }
+
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    .footer-note {
+      margin: 12px 3px 0;
+      color: #9c8773;
+      font-size: 10px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: 1fr; }
+      .scene-wrap { min-height: 320px; }
+      .side-panel { grid-template-columns: 1fr 1fr; align-items: start; }
+      .side-panel .card:first-child { grid-row: span 2; }
+    }
+
+    @media (max-width: 560px) {
+      .game-shell { padding: 12px 10px 20px; }
+      .topbar { align-items: flex-start; }
+      .brand-mark { width: 39px; height: 39px; border-radius: 12px; font-size: 21px; }
+      .subtitle { font-size: 10px; }
+      .top-stats { gap: 5px; }
+      .stat { min-width: 69px; padding: 7px 8px; border-radius: 11px; }
+      .stat-label { font-size: 9px; }
+      .stat-value { font-size: 14px; }
+      .scene-wrap { min-height: 290px; aspect-ratio: 1.08; border-radius: 17px; }
+      .side-panel { grid-template-columns: 1fr; }
+      .side-panel .card:first-child { grid-row: auto; }
+      .scene-top { top: 9px; left: 9px; }
+      .pill { padding: 6px 9px; font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🍳</div>
+        <div>
+          <h1>小日子餐館</h1>
+          <p class="subtitle">忙一點點，日子甜一點點。</p>
+        </div>
+      </div>
+      <div class="top-stats" aria-label="營業狀況">
+        <div class="stat money"><span class="stat-label">今日營收</span><span class="stat-value" id="money">$0</span></div>
+        <div class="stat"><span class="stat-label">服務客人</span><span class="stat-value" id="served">0 位</span></div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="scene-wrap" aria-label="餐廳遊戲場景">
+        <canvas id="game" aria-label="第三人稱餐廳遊戲畫面"></canvas>
+        <div class="scene-top">
+          <span class="pill"><span class="open-dot"></span>營業中</span>
+          <span class="pill" id="guest-count">店內 0 位</span>
+        </div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="interaction"><div class="hint" id="hint">用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動，走近看看吧！</div></div>
+      </section>
+
+      <aside class="side-panel">
+        <section class="card">
+          <div class="card-heading"><h2>🍽️ 今日餐點</h2><small id="order-count">0 張單</small></div>
+          <div class="order-list" id="order-list"></div>
+        </section>
+        <section class="card">
+          <div class="card-heading"><h2>✨ 店舖升級</h2><small>用營收改善餐廳</small></div>
+          <div class="upgrade-list" id="upgrade-list"></div>
+          <p class="upgrade-note">升級桌子能加快整理速度；升級櫃檯能更快備好餐點。</p>
+        </section>
+        <section class="card">
+          <div class="card-heading"><h2>🎮 怎麼玩</h2><small>小小提醒</small></div>
+          <div class="controls">
+            <div class="control-item"><kbd>WASD</kbd>移動</div>
+            <div class="control-item"><kbd>E</kbd>互動</div>
+            <div class="control-item"><kbd>滑鼠</kbd>拖曳轉向</div>
+            <div class="control-item"><kbd>Shift</kbd>小跑步</div>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <p class="footer-note">把櫃檯的料理送到客人桌上，整理用完的餐桌，再到櫃檯收取餐費。<br>桌邊的食物圖示就是客人的點單；畫面會跟著你一起走。</p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const hint = document.getElementById("hint");
+      const toast = document.getElementById("toast");
+      const foodMenu = [
+        { name: "草莓鬆餅", emoji: "🥞", color: "#e6a46a", price: 18 },
+        { name: "暖心拉麵", emoji: "🍜", color: "#dd855d", price: 22 },
+        { name: "莓果蛋糕", emoji: "🍰", color: "#e58ca1", price: 20 },
+        { name: "焦糖布丁", emoji: "🍮", color: "#dfad50", price: 16 },
+        { name: "香煎蛋包飯", emoji: "🍛", color: "#e0a146", price: 24 },
+        { name: "冰涼汽水", emoji: "🧋", color: "#8d9fbd", price: 14 }
+      ];
+      const tableSpots = [
+        { x: -3.2, y: 2.0 }, { x: 3.2, y: 2.0 },
+        { x: -5.3, y: 6.2 }, { x: 0, y: 7.1 }, { x: 5.3, y: 6.2 },
+        { x: -2.7, y: 10.1 }, { x: 2.7, y: 10.1 }
+      ];
+      const keys = new Set();
+      const player = { x: 0, y: -3.5, yaw: 0, targetYaw: 0, facingYaw: 0, currentSpeed: 0, speed: 4.3, carrying: null };
+      const state = {
+        money: 0, served: 0, customers: [], orders: [], plates: [], tables: [],
+        nextCustomer: 5, elapsed: 0, nextId: 1, cleanLevel: 0, counterLevel: 0,
+        tableCount: 2, toastTimer: 0, lastFrame: 0, dpr: 1,
+        staff: { level: 0, x: 2.1, y: 7.3, homeX: 2.1, homeY: 7.3, facingYaw: 0, mode: "idle", targetOrderId: null, carriedFood: null, speed: 2.25, color: "#397c73", skin: "#edc4a0", hair: "#594331" }
+      };
+      let pointer = null;
+      let activeTarget = null;
+      let lastOrderRender = "";
+      let lastUpgradeRender = "";
+
+      const counter = { x: 0, y: 9.1 };
+      const register = { x: -2.3, y: 8.3 };
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * state.dpr);
+        canvas.height = Math.round(rect.height * state.dpr);
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      }
+
+      function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+      function distance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+      function tableLabel(table) { return `桌 ${table.index + 1}`; }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        state.toastTimer = 2.25;
+      }
+
+      function addTable() {
+        const spot = tableSpots[state.tables.length];
+        state.tables.push({
+          index: state.tables.length, x: spot.x, y: spot.y,
+          state: "free", customerId: null, cleanProgress: 0
+        });
+      }
+      addTable();
+      addTable();
+
+      function spawnCustomer() {
+        const table = state.tables.find((candidate) => candidate.state === "free");
+        if (!table) {
+          state.nextCustomer = state.elapsed + Math.max(2.2, 8 - state.elapsed * 0.025);
+          return;
+        }
+        const food = foodMenu[Math.floor(Math.random() * foodMenu.length)];
+        const customer = {
+          id: state.nextId++, x: (Math.random() - 0.5) * 2.4, y: 14.2,
+          table, food, mode: "arriving", wait: 0,
+          color: ["#bd7860", "#719284", "#8776a3", "#d39b55", "#6684a2"][Math.floor(Math.random() * 5)],
+          skin: ["#f1c7a6", "#e7b28d", "#f0d0b3"][Math.floor(Math.random() * 3)],
+          hair: ["#51382e", "#302d32", "#916244", "#51494c"][Math.floor(Math.random() * 4)],
+          payment: 0, satisfactionTimer: 0, facingYaw: Math.PI
+        };
+        table.state = "occupied";
+        table.customerId = customer.id;
+        state.customers.push(customer);
+        state.orders.push({ id: customer.id, table, food, status: "preparing", timer: Math.max(1.7, 4.6 - state.counterLevel * 0.85) });
+      }
+
+      function findCustomer(id) { return state.customers.find((customer) => customer.id === id); }
+
+      function buyUpgrade(kind) {
+        if (kind === "table") {
+          const cost = 95 + (state.tableCount - 2) * 75;
+          if (state.tableCount >= 7) return;
+          if (state.money < cost) { showToast(`再多賺 $${cost - state.money} 就能添一張桌子！`); return; }
+          state.money -= cost;
+          state.tableCount++;
+          addTable();
+          showToast("新桌子擺好了，歡迎更多客人！");
+        } else if (kind === "clean") {
+          const cost = 65 + state.cleanLevel * 65;
+          if (state.money < cost) { showToast(`還差 $${cost - state.money} 可以升級清潔工具。`); return; }
+          state.money -= cost;
+          state.cleanLevel++;
+          showToast("清潔工具升級！整理桌子更俐落了。");
+        } else if (kind === "counter") {
+          const cost = 75 + state.counterLevel * 75;
+          if (state.money < cost) { showToast(`還差 $${cost - state.money} 可以升級櫃檯。`); return; }
+          state.money -= cost;
+          state.counterLevel++;
+          showToast("櫃檯升級！料理備餐速度提升了。");
+        } else if (kind === "staff") {
+          const level = state.staff.level;
+          if (level >= 3) return;
+          const cost = level === 0 ? 175 : 130 + level * 70;
+          if (state.money < cost) { showToast(`還差 $${cost - state.money} 可以升級送餐夥伴。`); return; }
+          state.money -= cost;
+          state.staff.level++;
+          state.staff.speed = 2.25 + state.staff.level * 0.55;
+          showToast(level === 0 ? "送餐夥伴到職了！接下來會幫忙送餐。" : "送餐夥伴升級了！送餐速度更快。");
+        }
+        updateUI(true);
+      }
+
+      function buildUpgrades() {
+        const node = document.getElementById("upgrade-list");
+        const upgrades = [
+          { key: "table", icon: "🪑", title: "加一張餐桌", description: `${state.tableCount}/7 張桌子 · 接待更多客人`, cost: 95 + (state.tableCount - 2) * 75, maxed: state.tableCount >= 7, maxLabel: "餐桌已經滿滿的！" },
+          { key: "clean", icon: "🧽", title: `快速整理 Lv.${state.cleanLevel}`, description: "打掃時間縮短 25%", cost: 65 + state.cleanLevel * 65, maxed: false },
+          { key: "counter", icon: "🍳", title: `櫃檯備餐 Lv.${state.counterLevel}`, description: "料理準備時間縮短 18%", cost: 75 + state.counterLevel * 75, maxed: false },
+          {
+            key: "staff", icon: "🧑🏻‍🍳",
+            title: state.staff.level ? `送餐夥伴 Lv.${state.staff.level}` : "聘請送餐夥伴",
+            description: state.staff.level >= 3 ? "自動取餐送餐 · 已達最高等級" : state.staff.level ? "自動取餐送餐 · 升級可加快速度" : "從櫃檯取餐，幫你送到客人桌邊",
+            cost: state.staff.level === 0 ? 175 : 130 + state.staff.level * 70,
+            maxed: state.staff.level >= 3, maxLabel: "送餐夥伴已滿級"
+          }
+        ];
+        node.innerHTML = "";
+        for (const upgrade of upgrades) {
+          const button = document.createElement("button");
+          button.className = "upgrade";
+          button.type = "button";
+          button.disabled = upgrade.maxed;
+          button.innerHTML = `<span class="upgrade-icon">${upgrade.icon}</span><span><span class="upgrade-title"><span>${upgrade.maxed ? upgrade.maxLabel || "已達最高等級" : upgrade.title}</span><span class="upgrade-cost">${upgrade.maxed ? "MAX" : `$${upgrade.cost}`}</span></span><span class="upgrade-description">${upgrade.description}</span></span>`;
+          button.addEventListener("click", () => buyUpgrade(upgrade.key));
+          node.append(button);
+        }
+      }
+
+      function updateUI(force = false) {
+        document.getElementById("money").textContent = `$${state.money}`;
+        document.getElementById("served").textContent = `${state.served} 位`;
+        document.getElementById("guest-count").textContent = `店內 ${state.customers.length} 位`;
+        const upgradeSignature = `${state.money}:${state.cleanLevel}:${state.counterLevel}:${state.tableCount}:${state.staff.level}`;
+        if (force || upgradeSignature !== lastUpgradeRender) {
+          buildUpgrades();
+          lastUpgradeRender = upgradeSignature;
+        }
+        const signature = state.orders.map((order) => `${order.id}:${order.status}`).join(",");
+        if (!force && signature === lastOrderRender) return;
+        lastOrderRender = signature;
+        const list = document.getElementById("order-list");
+        document.getElementById("order-count").textContent = `${state.orders.length} 張單`;
+        if (!state.orders.length) {
+          list.innerHTML = '<div class="empty-note">目前沒有待送餐點 ☕<br>稍等一下，客人很快就來。</div>';
+          return;
+        }
+        list.innerHTML = state.orders.map((order) => {
+          const status = order.status === "ready" ? "可以取餐" : order.status === "staff-delivering" ? "夥伴送餐中" : order.status === "served" ? "客人用餐中" : "料理準備中";
+          const css = order.status === "ready" ? "ready" : order.status === "staff-delivering" || order.status === "served" ? "waiting" : "";
+          return `<div class="order-row"><span class="food-emoji">${order.food.emoji}</span><span><span class="order-name">${order.food.name}</span><span class="order-table">${tableLabel(order.table)}</span></span><span class="order-state ${css}">${status}</span></div>`;
+        }).join("");
+      }
+
+      function nearestAction() {
+        const choices = [];
+        if (player.carrying) {
+          for (const table of state.tables) {
+            if (table.customerId === player.carrying.customerId && table.state === "occupied") {
+              choices.push({ type: "deliver", target: table, d: distance(player, table), priority: 1 });
+            }
+          }
+        } else {
+          for (const plate of state.plates) {
+            if (!plate.carried) choices.push({ type: "pickup", target: plate, d: distance(player, plate), priority: 1 });
+          }
+          for (const table of state.tables) {
+            if (table.state === "dirty") choices.push({ type: "clean", target: table, d: distance(player, table), priority: 2 });
+          }
+          const cashier = state.customers.find((customer) => customer.mode === "paying");
+          if (cashier) choices.push({ type: "collect", target: cashier, d: distance(player, register), priority: 1 });
+        }
+        const usable = choices.filter((choice) => choice.d < 2.15).sort((a, b) => a.d - b.d || a.priority - b.priority);
+        return usable[0] || null;
+      }
+
+      function actionText(action) {
+        if (!action) {
+          if (player.carrying) return `把 ${player.carrying.food.emoji} ${player.carrying.food.name} 送到 ${tableLabel(player.carrying.table)}，桌邊有同款餐點圖示。`;
+          const waiting = state.orders.find((order) => order.status === "ready");
+          if (waiting) return `去櫃檯拿 ${waiting.food.emoji} ${waiting.food.name}，再送到 ${tableLabel(waiting.table)}。`;
+          return "用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動，走近餐點或客人按 <kbd>E</kbd> 互動。";
+        }
+        if (action.type === "pickup") return `按 <kbd>E</kbd> 拿起 ${action.target.food.emoji} ${action.target.food.name}，送到 ${tableLabel(action.target.table)}。`;
+        if (action.type === "deliver") return `按 <kbd>E</kbd> 把 ${action.target.customerId === player.carrying.customerId ? player.carrying.food.emoji : "🍽️"} 餐點送給這桌客人。`;
+        if (action.type === "clean") return `按住 <kbd>E</kbd> 整理 ${tableLabel(action.target)}（${Math.floor(action.target.cleanProgress * 100)}%）。`;
+        return `按 <kbd>E</kbd> 向客人收取餐費 $${action.target.payment}。`;
+      }
+
+      function interact() {
+        const action = nearestAction();
+        if (!action) return;
+        if (action.type === "pickup") {
+          const plate = action.target;
+          plate.carried = true;
+          player.carrying = { customerId: plate.customerId, table: plate.table, food: plate.food };
+          state.plates = state.plates.filter((candidate) => candidate !== plate);
+          showToast(`拿到 ${plate.food.emoji} ${plate.food.name}！送去 ${tableLabel(plate.table)}。`);
+        } else if (action.type === "deliver") {
+          const carried = player.carrying;
+          const customer = findCustomer(carried.customerId);
+          if (!customer || customer.mode !== "seated") {
+            showToast("先把這份料理送到點餐的桌子。");
+            return;
+          }
+          player.carrying = null;
+          customer.mode = "eating";
+          customer.wait = 5.5 + Math.random() * 3;
+          customer.satisfactionTimer = 0;
+          const order = state.orders.find((candidate) => candidate.id === customer.id);
+          if (order) order.status = "served";
+          showToast(`${carried.food.emoji} ${carried.food.name} 上桌！客人很期待。`);
+          updateUI(true);
+        } else if (action.type === "collect") {
+          const customer = action.target;
+          state.money += customer.payment;
+          state.served++;
+          customer.mode = "leaving";
+          customer.satisfactionTimer = 2.8;
+          customer.table.state = "dirty";
+          customer.table.customerId = null;
+          customer.table.cleanProgress = 0;
+          state.orders = state.orders.filter((order) => order.id !== customer.id);
+          showToast(`收到 $${customer.payment}！客人很滿意，記得整理餐桌。`);
+          updateUI(true);
+        } else if (action.type === "clean") {
+          action.target.cleanProgress = Math.min(1, action.target.cleanProgress + 0.28 + state.cleanLevel * 0.07);
+          if (action.target.cleanProgress >= 1) {
+            action.target.state = "free";
+            action.target.cleanProgress = 0;
+            showToast(`${tableLabel(action.target)}整理乾淨了！`);
+            updateUI(true);
+          }
+        }
+      }
+
+      function moveStaffToward(target, dt) {
+        const staff = state.staff;
+        const dx = target.x - staff.x;
+        const dy = target.y - staff.y;
+        const remaining = Math.hypot(dx, dy);
+        if (remaining < 0.1) {
+          staff.x = target.x;
+          staff.y = target.y;
+          return true;
+        }
+        const desiredYaw = Math.atan2(dx, dy);
+        staff.facingYaw += clamp(angleDifference(desiredYaw, staff.facingYaw), -8 * dt, 8 * dt);
+        const step = Math.min(remaining, staff.speed * dt);
+        staff.x += (dx / remaining) * step;
+        staff.y += (dy / remaining) * step;
+        if (remaining <= step + 0.02) {
+          staff.x = target.x;
+          staff.y = target.y;
+          staff.facingYaw = desiredYaw;
+          return true;
+        }
+        return false;
+      }
+
+      function updateStaff(dt) {
+        const staff = state.staff;
+        if (!staff.level) return;
+
+        if (staff.mode === "idle") {
+          const order = state.orders.find((candidate) => candidate.status === "ready");
+          const plate = order && state.plates.find((candidate) => candidate.customerId === order.id);
+          if (order && plate) {
+            state.plates = state.plates.filter((candidate) => candidate !== plate);
+            staff.targetOrderId = order.id;
+            staff.carriedFood = order.food;
+            staff.mode = "delivering";
+            order.status = "staff-delivering";
+            updateUI(true);
+          }
+        }
+
+        if (staff.mode === "delivering") {
+          const order = state.orders.find((candidate) => candidate.id === staff.targetOrderId);
+          const customer = findCustomer(staff.targetOrderId);
+          if (!order || !customer) {
+            staff.mode = "returning";
+            staff.targetOrderId = null;
+            staff.carriedFood = null;
+          } else {
+            const arrived = moveStaffToward({ x: order.table.x, y: order.table.y - 1.25 }, dt);
+            if (arrived && customer.mode === "seated") {
+              customer.mode = "eating";
+              customer.wait = 5.5 + Math.random() * 3;
+              customer.satisfactionTimer = 0;
+              order.status = "served";
+              staff.mode = "returning";
+              staff.targetOrderId = null;
+              staff.carriedFood = null;
+              updateUI(true);
+            }
+          }
+        } else if (staff.mode === "returning" && moveStaffToward({ x: staff.homeX, y: staff.homeY }, dt)) {
+          staff.mode = "idle";
+        }
+      }
+
+      function update(dt) {
+        state.elapsed += dt;
+        if (state.toastTimer > 0) {
+          state.toastTimer -= dt;
+          if (state.toastTimer <= 0) toast.classList.remove("show");
+        }
+
+        const turnInput = Number(keys.has("arrowright")) - Number(keys.has("arrowleft"));
+        player.targetYaw += turnInput * 1.8 * dt;
+        player.yaw += angleDifference(player.targetYaw, player.yaw) * (1 - Math.exp(-10 * dt));
+
+        const forwardX = Math.sin(player.yaw);
+        const forwardY = Math.cos(player.yaw);
+        const rightX = Math.cos(player.yaw);
+        const rightY = -Math.sin(player.yaw);
+        let moveX = 0;
+        let moveY = 0;
+        if (keys.has("w") || keys.has("arrowup")) { moveX += forwardX; moveY += forwardY; }
+        if (keys.has("s") || keys.has("arrowdown")) { moveX -= forwardX; moveY -= forwardY; }
+        if (keys.has("d")) { moveX += rightX; moveY += rightY; }
+        if (keys.has("a")) { moveX -= rightX; moveY -= rightY; }
+        const moveLength = Math.hypot(moveX, moveY);
+        if (moveLength > 0) {
+          const desiredYaw = Math.atan2(moveX, moveY);
+          player.facingYaw += clamp(angleDifference(desiredYaw, player.facingYaw), -8 * dt, 8 * dt);
+        }
+        const targetSpeed = moveLength > 0 ? player.speed * (keys.has("shift") ? 1.45 : 1) : 0;
+        player.currentSpeed += (targetSpeed - player.currentSpeed) * (1 - Math.exp(-9 * dt));
+        player.x = clamp(player.x + Math.sin(player.facingYaw) * player.currentSpeed * dt, -7.3, 7.3);
+        player.y = clamp(player.y + Math.cos(player.facingYaw) * player.currentSpeed * dt, -5.2, 13);
+
+        const target = nearestAction();
+        activeTarget = target;
+        if (keys.has("e") && target?.type === "clean") {
+          target.target.cleanProgress = Math.min(1, target.target.cleanProgress + dt * (0.28 + state.cleanLevel * 0.07));
+          if (target.target.cleanProgress >= 1) {
+            target.target.state = "free";
+            target.target.cleanProgress = 0;
+            showToast(`${tableLabel(target.target)}整理乾淨了！`);
+            updateUI(true);
+          }
+        }
+        hint.innerHTML = actionText(target);
+
+        if (state.elapsed >= state.nextCustomer) {
+          spawnCustomer();
+          const interval = Math.max(2.8, 10.5 - state.elapsed * 0.025);
+          state.nextCustomer = state.elapsed + interval * (0.82 + Math.random() * 0.36);
+          updateUI(true);
+        }
+
+        for (const order of state.orders) {
+          if (order.status === "preparing") {
+            order.timer -= dt;
+            if (order.timer <= 0) {
+              order.status = "ready";
+              state.plates.push({ customerId: order.id, table: order.table, food: order.food, x: counter.x + (Math.random() - 0.5) * 1.5, y: counter.y - 0.9, carried: false });
+              showToast(`${order.food.emoji} ${order.food.name}做好了，櫃檯可以取餐！`);
+              updateUI(true);
+            }
+          }
+        }
+
+        for (const customer of [...state.customers]) {
+          if (customer.mode === "arriving") {
+            const approach = { x: customer.table.x, y: customer.table.y - 1.25 };
+            const d = distance(customer, approach);
+            if (d < 0.09) customer.mode = "seated";
+            else {
+              customer.facingYaw = Math.atan2(approach.x - customer.x, approach.y - customer.y);
+              const step = Math.min(d, dt * 2.15);
+              customer.x += (approach.x - customer.x) / d * step;
+              customer.y += (approach.y - customer.y) / d * step;
+            }
+          } else if (customer.mode === "eating") {
+            customer.wait -= dt;
+            if (customer.wait <= 0) {
+              customer.mode = "toRegister";
+              customer.payment = customer.food.price + 8;
+            }
+          } else if (customer.mode === "toRegister") {
+            const approach = { x: register.x, y: register.y - 1.1 };
+            const d = distance(customer, approach);
+            if (d < 0.1) {
+              customer.mode = "paying";
+              showToast("客人吃飽了，已到櫃檯等你結帳！");
+            } else {
+              customer.facingYaw = Math.atan2(approach.x - customer.x, approach.y - customer.y);
+              const step = Math.min(d, dt * 2.7);
+              customer.x += (approach.x - customer.x) / d * step;
+              customer.y += (approach.y - customer.y) / d * step;
+            }
+          } else if (customer.mode === "leaving") {
+            customer.satisfactionTimer = Math.max(0, customer.satisfactionTimer - dt);
+            customer.y += dt * 2.5;
+            if (customer.y > 15) state.customers = state.customers.filter((candidate) => candidate !== customer);
+          }
+        }
+        updateStaff(dt);
+        updateUI();
+      }
+
+      function cameraBasis() {
+        const dirX = Math.sin(player.yaw);
+        const dirY = Math.cos(player.yaw);
+        const camera = { x: player.x - dirX * 5.7, y: player.y - dirY * 5.7, z: 2.8 };
+        const target = { x: player.x + dirX * 1.7, y: player.y + dirY * 1.7, z: 0.85 };
+        let fx = target.x - camera.x;
+        let fy = target.y - camera.y;
+        let fz = target.z - camera.z;
+        const fl = Math.hypot(fx, fy, fz);
+        fx /= fl; fy /= fl; fz /= fl;
+        const rx = Math.cos(player.yaw), ry = -Math.sin(player.yaw);
+        let ux = ry * fz, uy = -rx * fz, uz = rx * fy - ry * fx;
+        const ul = Math.hypot(ux, uy, uz);
+        ux /= ul; uy /= ul; uz /= ul;
+        const height = canvas.clientHeight;
+        return {
+          camera, fx, fy, fz, rx, ry, ux, uy, uz,
+          yaw: player.yaw, focal: height * 0.88, cx: canvas.clientWidth / 2, cy: height * 0.49
+        };
+      }
+
+      function angleDifference(target, current) {
+        return Math.atan2(Math.sin(target - current), Math.cos(target - current));
+      }
+
+      function project(x, y, z, cam) {
+        const dx = x - cam.camera.x, dy = y - cam.camera.y, dz = z - cam.camera.z;
+        const depth = dx * cam.fx + dy * cam.fy + dz * cam.fz;
+        if (depth < 0.12) return null;
+        const side = dx * cam.rx + dy * cam.ry;
+        const up = dx * cam.ux + dy * cam.uy + dz * cam.uz;
+        return { x: cam.cx + side * cam.focal / depth, y: cam.cy - up * cam.focal / depth, depth, scale: cam.focal / depth };
+      }
+
+      function polygon(points, color, cam, stroke = null) {
+        const projected = points.map((point) => project(point[0], point[1], point[2], cam));
+        if (projected.some((point) => point === null)) return;
+        ctx.beginPath();
+        ctx.moveTo(projected[0].x, projected[0].y);
+        for (let i = 1; i < projected.length; i++) ctx.lineTo(projected[i].x, projected[i].y);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+      }
+
+      function box(x, y, z, width, depth, height, color, cam, options = {}) {
+        const x0 = x - width / 2, x1 = x + width / 2;
+        const y0 = y - depth / 2, y1 = y + depth / 2;
+        const z0 = z, z1 = z + height;
+        const sides = [
+          { points: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], shade: 0.86, order: y0 },
+          { points: [[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], shade: 0.74, order: x1 },
+          { points: [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], shade: 0.94, order: -y1 },
+          { points: [[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]], shade: 0.81, order: -x0 },
+          { points: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], shade: 1, order: z1 }
+        ].sort((a, b) => {
+          const depthA = a.points.reduce((sum, p) => sum + (p[0] - cam.camera.x) * cam.fx + (p[1] - cam.camera.y) * cam.fy + (p[2] - cam.camera.z) * cam.fz, 0) / 4;
+          const depthB = b.points.reduce((sum, p) => sum + (p[0] - cam.camera.x) * cam.fx + (p[1] - cam.camera.y) * cam.fy + (p[2] - cam.camera.z) * cam.fz, 0) / 4;
+          return depthB - depthA;
+        });
+        for (const side of sides) polygon(side.points, options.flat ? color : shadeColor(color, side.shade), cam, options.stroke);
+      }
+
+      function shadeColor(hex, amount) {
+        const num = parseInt(hex.slice(1), 16);
+        const r = clamp(Math.round(((num >> 16) & 255) * amount), 0, 255);
+        const g = clamp(Math.round(((num >> 8) & 255) * amount), 0, 255);
+        const b = clamp(Math.round((num & 255) * amount), 0, 255);
+        return `rgb(${r},${g},${b})`;
+      }
+
+      function groundEllipse(x, y, rx, ry, color, cam) {
+        const center = project(x, y, 0.025, cam);
+        const p1 = project(x + rx, y, 0.025, cam);
+        const p2 = project(x, y + ry, 0.025, cam);
+        if (!center || !p1 || !p2) return;
+        ctx.beginPath();
+        ctx.ellipse(center.x, center.y, Math.max(1, Math.abs(p1.x - center.x)), Math.max(1, Math.abs(p2.y - center.y)), 0, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      function drawRoom(cam) {
+        polygon([[-8,-7,0],[8,-7,0],[8,15,0],[-8,15,0]], "#ddc6a9", cam);
+        for (let x = -7.5; x < 8; x += 1) {
+          for (let y = -6.5; y < 15; y += 1) {
+            if ((Math.floor(x + 8) + Math.floor(y + 7)) % 2 === 0) {
+              polygon([[x,y,0.008],[x+1,y,0.008],[x+1,y+1,0.008],[x,y+1,0.008]], "#ead9c2", cam);
+            }
+          }
+        }
+        polygon([[-6.8,0.2,0.018],[6.8,0.2,0.018],[6.8,12.2,0.018],[-6.8,12.2,0.018]], "#d8c1bd", cam);
+        polygon([[-6.55,0.45,0.024],[6.55,0.45,0.024],[6.55,11.95,0.024],[-6.55,11.95,0.024]], "#e8d6cb", cam);
+        polygon([[-8,14.4,0],[8,14.4,0],[8,14.4,4],[-8,14.4,4]], "#f0dfc8", cam);
+        polygon([[-8,-7,0],[-8,14.4,0],[-8,14.4,4],[-8,-7,4]], "#e8d2b8", cam);
+        polygon([[8,-7,0],[8,14.4,0],[8,14.4,4],[8,-7,4]], "#e8d2b8", cam);
+        polygon([[-8,14.3,0],[8,14.3,0],[8,14.3,1.08],[-8,14.3,1.08]], "#c8d7ce", cam);
+        box(0, 14.19, 1.08, 15.8, 0.1, 0.07, "#c8a66e", cam);
+        box(0, 14.22, 3.05, 2.4, 0.12, 0.48, "#fff8ed", cam);
+        const sign = project(0, 14.12, 3.27, cam);
+        if (sign) {
+          ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = `700 ${clamp(sign.scale * 0.21, 8, 19)}px system-ui, sans-serif`;
+          ctx.fillStyle = "#8b6042"; ctx.fillText("小日子餐館", sign.x, sign.y); ctx.restore();
+        }
+        for (const x of [-6.9, 6.9]) {
+          box(x, 14.2, 0.45, 1.4, 0.18, 1.8, "#a9c5bb", cam);
+          box(x, 14.05, 2.2, 1.65, 0.12, 0.14, "#fff3df", cam);
+          box(x, 14.0, 0.08, 0.72, 0.68, 0.36, "#c07e68", cam);
+          const plant = project(x, 13.95, 0.86, cam);
+          if (plant) {
+            ctx.save(); ctx.textAlign = "center"; ctx.font = `${clamp(plant.scale * 0.35, 18, 32)}px system-ui`;
+            ctx.fillText("🪴", plant.x, plant.y); ctx.restore();
+          }
+        }
+        for (const x of [-4.3, 0, 4.3]) {
+          box(x, 14.2, 1.45, 1.25, 0.12, 1.05, "#c4a372", cam);
+          box(x, 14.1, 1.53, 1.05, 0.08, 0.88, "#f5e7d4", cam);
+          const art = project(x, 13.99, 1.98, cam);
+          if (art) {
+            ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.font = `${clamp(art.scale * 0.29, 15, 25)}px system-ui`;
+            ctx.fillText(x === 0 ? "🌷" : "🌿", art.x, art.y); ctx.restore();
+          }
+        }
+        for (const x of [-4.6, 0, 4.6]) {
+          box(x, 4.5, 3.08, 0.055, 0.055, 0.48, "#b6915f", cam);
+          box(x, 4.5, 2.66, 0.48, 0.42, 0.2, "#f2d394", cam);
+          box(x, 4.5, 2.62, 0.56, 0.48, 0.06, "#fff1d2", cam);
+        }
+        box(-7.92, 0.2, 0, 0.14, 0.25, 2.35, "#c58d5b", cam);
+        box(7.92, 0.2, 0, 0.14, 0.25, 2.35, "#c58d5b", cam);
+        polygon([[-1,-6.8,0.03],[1,-6.8,0.03],[1,-5.7,0.03],[-1,-5.7,0.03]], "#8b6042", cam);
+      }
+
+      function drawTable(table, cam) {
+        const { x, y } = table;
+        groundEllipse(x, y, 1.15, 0.92, "#553c2819", cam);
+        const legColor = "#8b5e3d";
+        for (const ox of [-0.62, 0.62]) {
+          for (const oy of [-0.38, 0.38]) box(x + ox, y + oy, 0, 0.12, 0.12, 0.83, legColor, cam);
+        }
+        box(x, y, 0.81, 1.55, 1.05, 0.16, table.state === "dirty" ? "#b98559" : "#c99366", cam);
+        if (table.state === "dirty") {
+          const stain = project(x, y, 1.01, cam);
+          if (stain) {
+            ctx.save(); ctx.font = `${clamp(stain.scale * 0.15, 9, 16)}px system-ui`; ctx.textAlign = "center";
+            ctx.fillText("🍽️", stain.x, stain.y + 3); ctx.restore();
+          }
+          const clean = project(x, y - 0.58, 1.08, cam);
+          if (clean && table.cleanProgress > 0) {
+            ctx.fillStyle = "#fff8ed"; ctx.beginPath(); ctx.arc(clean.x, clean.y, 13, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#63a679"; ctx.fillRect(clean.x - 9, clean.y + 2, 18 * table.cleanProgress, 3);
+          }
+        } else {
+          box(x, y, 0.98, 0.8, 0.64, 0.035, "#e9d8c7", cam);
+          box(x, y, 0.98, 0.34, 0.3, 0.07, "#f7e9d1", cam);
+          for (const offset of [-0.48, 0.48]) {
+            const plate = project(x + offset, y, 1.06, cam);
+            if (plate) {
+              ctx.save(); ctx.textAlign = "center"; ctx.font = `${clamp(plate.scale * 0.17, 9, 15)}px system-ui`;
+              ctx.fillText("🍽️", plate.x, plate.y); ctx.restore();
+            }
+          }
+          const flower = project(x + 0.38, y, 1.04, cam);
+          if (flower) {
+            ctx.save(); ctx.font = `${clamp(flower.scale * 0.17, 9, 16)}px system-ui`; ctx.textAlign = "center";
+            ctx.fillText("🌼", flower.x, flower.y + 3); ctx.restore();
+          }
+        }
+        if (table.state === "occupied" && table.customerId !== null) {
+          const customer = findCustomer(table.customerId);
+          if (customer && customer.mode === "seated") drawFoodBubble(customer, cam);
+        }
+      }
+
+      function drawCounter(cam) {
+        groundEllipse(counter.x, counter.y, 3.4, 0.9, "#553c2816", cam);
+        box(counter.x, counter.y, 0, 5.8, 1.05, 0.96, "#ad7048", cam);
+        box(counter.x, counter.y - 0.57, 0.2, 4.8, 0.08, 0.52, "#486e68", cam);
+        box(counter.x, counter.y - 0.62, 0.73, 4.95, 0.09, 0.08, "#d4b273", cam);
+        box(counter.x, counter.y - 0.03, 0.98, 6.05, 1.16, 0.2, "#e5b47c", cam);
+        for (const x of [-2.4, 0, 2.4]) {
+          box(x, counter.y - 0.03, 1.2, 0.09, 0.12, 0.2, "#f7e7c9", cam);
+        }
+        box(register.x, register.y, 1.21, 0.62, 0.42, 0.34, "#687e78", cam);
+        box(register.x, register.y - 0.03, 1.56, 0.44, 0.27, 0.06, "#c4d6c6", cam);
+        const label = project(1.2, 8.36, 1.75, cam);
+        if (label) {
+          ctx.save(); ctx.fillStyle = "#fff7e9"; ctx.font = `800 ${clamp(label.scale * 0.15, 8, 14)}px system-ui`;
+          ctx.textAlign = "center"; ctx.fillText("收銀", label.x, label.y); ctx.restore();
+        }
+        const chef = project(0, 9.0, 1.28, cam);
+        if (chef) {
+          ctx.save(); ctx.textAlign = "center"; ctx.font = `${clamp(chef.scale * 0.42, 18, 34)}px system-ui`; ctx.fillText("👩🏻‍🍳", chef.x, chef.y); ctx.restore();
+        }
+        const emblem = project(0, 8.47, 0.52, cam);
+        if (emblem) {
+          ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = `${clamp(emblem.scale * 0.2, 11, 18)}px system-ui`;
+          ctx.fillText("✦  小日子  ✦", emblem.x, emblem.y); ctx.restore();
+        }
+      }
+
+      function drawPlate(plate, cam) {
+        const p = project(plate.x, plate.y, 1.25, cam);
+        if (!p) return;
+        const scale = clamp(p.scale, 8, 34);
+        ctx.save();
+        ctx.beginPath(); ctx.ellipse(p.x, p.y + scale * 0.22, scale * 0.48, scale * 0.23, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff8ed"; ctx.fill(); ctx.strokeStyle = "#d8b990"; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.font = `${scale * 0.7}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(plate.food.emoji, p.x, p.y);
+        ctx.restore();
+        if (distance(player, plate) < 3) {
+          const bubble = project(plate.x, plate.y, 1.82, cam);
+          if (bubble) {
+            ctx.save(); ctx.font = `700 ${clamp(bubble.scale * 0.12, 9, 14)}px system-ui`;
+            ctx.textAlign = "center"; ctx.fillStyle = "#fffaf0"; ctx.strokeStyle = "#ccb392";
+            roundRect(ctx, bubble.x - 37, bubble.y - 10, 74, 20, 7); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#63452f"; ctx.fillText(tableLabel(plate.table), bubble.x, bubble.y + 4); ctx.restore();
+          }
+        }
+      }
+
+      function roundRect(context, x, y, width, height, radius) {
+        context.beginPath();
+        context.roundRect(x, y, width, height, radius);
+      }
+
+      function drawFoodBubble(customer, cam) {
+        const p = project(customer.x, customer.y, 2.32, cam);
+        if (!p) return;
+        const size = clamp(p.scale * 0.18, 16, 29);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+        ctx.fillStyle = "#fffaf3"; ctx.fill(); ctx.strokeStyle = "#e3c9a9"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p.x - 5, p.y + size - 2); ctx.lineTo(p.x - 1, p.y + size + 5); ctx.lineTo(p.x + 3, p.y + size - 2);
+        ctx.fillStyle = "#fffaf3"; ctx.fill(); ctx.strokeStyle = "#e3c9a9"; ctx.stroke();
+        ctx.font = `${size * 1.05}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(customer.food.emoji, p.x, p.y + 1);
+        ctx.restore();
+      }
+
+      function drawCharacter(character, cam, isPlayer = false, isStaff = false) {
+        const p = project(character.x, character.y, 0, cam);
+        if (!p) return;
+        groundEllipse(character.x, character.y, 0.35, 0.25, "#3b2b241c", cam);
+        const scale = clamp(p.scale, 12, 62);
+        const facingYaw = character.facingYaw ?? 0;
+        const relativeYaw = facingYaw - cam.yaw;
+        const facingCamera = Math.cos(relativeYaw) < -0.12;
+        const faceSide = Math.sin(relativeYaw);
+        const bodyW = scale * (isPlayer ? 0.36 : 0.32) * (0.62 + 0.38 * Math.abs(Math.cos(relativeYaw)));
+        const bodyH = scale * 0.55;
+        const headR = scale * 0.17;
+        const idleBob = isPlayer && player.currentSpeed > 0.15 ? Math.sin(state.elapsed * 13) * scale * 0.025 : 0;
+        const bodyTop = p.y - bodyH - headR * 1.45 + idleBob;
+        ctx.save();
+        ctx.fillStyle = isPlayer ? "#51483f" : "#52453f";
+        roundRect(ctx, p.x - bodyW * 0.55, p.y - bodyH * 0.34, bodyW * 0.35, bodyH * 0.34, bodyW * 0.1); ctx.fill();
+        roundRect(ctx, p.x + bodyW * 0.2, p.y - bodyH * 0.34, bodyW * 0.35, bodyH * 0.34, bodyW * 0.1); ctx.fill();
+        ctx.fillStyle = isPlayer ? "#f2c977" : character.color;
+        roundRect(ctx, p.x - bodyW / 2, bodyTop + headR * 1.45, bodyW, bodyH * 0.72, bodyW * 0.22); ctx.fill();
+        ctx.fillStyle = isPlayer ? "#efc39e" : character.skin;
+        ctx.beginPath(); ctx.arc(p.x, bodyTop + headR, headR, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isPlayer ? "#684633" : character.hair;
+        ctx.beginPath(); ctx.arc(p.x, bodyTop + headR * 0.79, headR * 1.02, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(p.x - headR * 0.7, bodyTop + headR * 0.98, headR * 0.34, headR * 0.75, -.25, Math.PI, Math.PI * 2); ctx.fill();
+        if (isStaff) {
+          ctx.fillStyle = "#fff8ec";
+          roundRect(ctx, p.x - headR * 0.8, bodyTop + headR * 0.2, headR * 1.6, headR * 0.43, headR * 0.16); ctx.fill();
+          ctx.fillStyle = "#d5b16d";
+          ctx.fillRect(p.x - headR * 0.8, bodyTop + headR * 0.56, headR * 1.6, Math.max(1, scale * 0.025));
+        }
+        if (facingCamera) {
+          ctx.fillStyle = "#483a33";
+          const eyeOffset = headR * 0.35;
+          const eyeShift = faceSide * headR * 0.22;
+          ctx.beginPath(); ctx.arc(p.x - eyeOffset + eyeShift, bodyTop + headR * 1.15, Math.max(1, scale * 0.018), 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x + eyeOffset + eyeShift, bodyTop + headR * 1.15, Math.max(1, scale * 0.018), 0, Math.PI * 2); ctx.fill();
+        }
+        const carriedFood = isPlayer ? player.carrying?.food : isStaff ? character.carriedFood : null;
+        if (carriedFood) {
+          ctx.beginPath(); ctx.arc(p.x + bodyW * 0.72, bodyTop + headR * 2.2, scale * 0.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#fff8ed"; ctx.fill(); ctx.strokeStyle = "#d8b990"; ctx.stroke();
+          ctx.font = `${scale * 0.24}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(carriedFood.emoji, p.x + bodyW * 0.72, bodyTop + headR * 2.2);
+        }
+        if (!isPlayer && character.mode === "paying") {
+          const bubbleY = bodyTop - headR * 0.4;
+          ctx.fillStyle = "#fff8ed"; ctx.strokeStyle = "#d8b990"; ctx.lineWidth = 1;
+          roundRect(ctx, p.x - 18, bubbleY - 10, 36, 20, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#38845e"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = `800 ${clamp(scale * 0.2, 9, 15)}px system-ui`; ctx.fillText("$", p.x, bubbleY);
+        } else if (!isPlayer && character.mode === "leaving" && character.satisfactionTimer > 0) {
+          const bubbleY = bodyTop - headR * 0.4;
+          ctx.fillStyle = "#fff8ed"; ctx.strokeStyle = "#d8b990"; ctx.lineWidth = 1;
+          roundRect(ctx, p.x - 19, bubbleY - 11, 38, 22, 8); ctx.fill(); ctx.stroke();
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = `700 ${clamp(scale * 0.28, 12, 19)}px system-ui`; ctx.fillText("😊", p.x, bubbleY);
+        }
+        ctx.restore();
+      }
+
+      function drawScene() {
+        const width = canvas.clientWidth, height = canvas.clientHeight;
+        if (!width || !height) return;
+        const gradient = ctx.createLinearGradient(0, 0, 0, height);
+        gradient.addColorStop(0, "#f3e7d4"); gradient.addColorStop(1, "#d4b895");
+        ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
+        const cam = cameraBasis();
+        drawRoom(cam);
+        const objects = [];
+        for (const table of state.tables) objects.push({ depth: project(table.x, table.y, 1.2, cam)?.depth ?? -1, draw: () => drawTable(table, cam) });
+        objects.push({ depth: project(counter.x, counter.y, 1.8, cam)?.depth ?? -1, draw: () => drawCounter(cam) });
+        for (const plate of state.plates) objects.push({ depth: project(plate.x, plate.y, 1.3, cam)?.depth ?? -1, draw: () => drawPlate(plate, cam) });
+        for (const customer of state.customers) {
+          objects.push({ depth: project(customer.x, customer.y, 1, cam)?.depth ?? -1, draw: () => drawCharacter(customer, cam) });
+        }
+        if (state.staff.level) {
+          objects.push({ depth: project(state.staff.x, state.staff.y, 1, cam)?.depth ?? -1, draw: () => drawCharacter(state.staff, cam, false, true) });
+        }
+        objects.push({ depth: project(player.x, player.y, 1, cam)?.depth ?? -1, draw: () => drawCharacter(player, cam, true) });
+        objects.sort((a, b) => b.depth - a.depth);
+        for (const object of objects) object.draw();
+        if (player.carrying) {
+          const platePos = project(player.x + Math.sin(player.facingYaw) * 0.1, player.y + Math.cos(player.facingYaw) * 0.1, 1.9, cam);
+          if (platePos) {
+            ctx.save(); ctx.font = "16px system-ui"; ctx.textAlign = "center";
+            ctx.fillText(player.carrying.food.emoji, platePos.x + 16, platePos.y - 5); ctx.restore();
+          }
+        }
+        const vignette = ctx.createRadialGradient(width / 2, height * 0.48, height * 0.17, width / 2, height * 0.48, height * 0.82);
+        vignette.addColorStop(0, "#49331a00"); vignette.addColorStop(1, "#51392325");
+        ctx.fillStyle = vignette; ctx.fillRect(0, 0, width, height);
+      }
+
+      function frame(now) {
+        if (!state.lastFrame) state.lastFrame = now;
+        const dt = Math.min((now - state.lastFrame) / 1000, 0.05);
+        state.lastFrame = now;
+        update(dt);
+        drawScene();
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener("resize", resize);
+      window.addEventListener("keydown", (event) => {
+        const key = event.key.toLowerCase();
+        if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift", " "].includes(key)) event.preventDefault();
+        keys.add(key);
+        if (key === "e" && !event.repeat) interact();
+      });
+      window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+      window.addEventListener("blur", () => { keys.clear(); pointer = null; });
+      canvas.addEventListener("pointerdown", (event) => {
+        pointer = { id: event.pointerId, x: event.clientX };
+        canvas.setPointerCapture(event.pointerId);
+      });
+      canvas.addEventListener("pointermove", (event) => {
+        if (!pointer || pointer.id !== event.pointerId) return;
+        const delta = event.clientX - pointer.x;
+        pointer.x = event.clientX;
+        player.targetYaw += delta * 0.006;
+      });
+      canvas.addEventListener("pointerup", (event) => {
+        if (pointer?.id === event.pointerId) pointer = null;
+      });
+      canvas.addEventListener("pointercancel", () => { pointer = null; });
+
+      resize();
+      updateUI(true);
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
